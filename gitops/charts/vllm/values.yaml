@@ -16,10 +16,10 @@ serviceAccount:
 
 s3:
   bucket: llm-rag-eks-weights-f476dad0
-  prefix: qwen2.5-3b-instruct-awq
+  prefix: qwen2.5-1.5b-instruct-awq
 
 model:
-  servedName: qwen2.5-3b-awq
+  servedName: qwen2.5-1.5b-awq
   quantization: awq
   maxModelLen: 2048
   kvCacheSpaceGiB: "1"
@@ -31,6 +31,6 @@ service:
 resources:
   requests:
     cpu: 1000m
-    memory: 4Gi
+    memory: 2500Mi
   limits:
-    memory: 6500Mi
+    memory: 4500Mi
