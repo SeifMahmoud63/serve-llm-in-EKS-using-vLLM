@@ -1,0 +1,30 @@
+replicaCount: 1
+
+image:
+  repository: 677296948889.dkr.ecr.us-east-1.amazonaws.com/llm-rag-eks/rag-api
+  tag: v1
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8080
+
+env:
+  QDRANT_URL: "http://qdrant.rag.svc.cluster.local:6333"
+  VLLM_URL: "http://vllm.llm.svc.cluster.local:8000/v1/chat/completions"
+  VLLM_MODEL: "qwen2.5-1.5b-awq"
+  COLLECTION_NAME: "docs"
+  EMBED_MODEL: "BAAI/bge-small-en-v1.5"
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 400Mi
+  limits:
+    memory: 800Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 60
