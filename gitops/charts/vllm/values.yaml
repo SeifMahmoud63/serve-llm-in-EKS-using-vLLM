@@ -33,4 +33,4 @@ resources:
     cpu: 1000m
     memory: 2500Mi
   limits:
-    memory: 5500Mi
+    memory: 6400Mi
