@@ -63,6 +63,7 @@ spec:
             - --max-model-len
             - {{ .Values.model.maxModelLen | quote }}
             - --enforce-eager
+            - -cc.mode=0
             - --host
             - "0.0.0.0"
             - --port
