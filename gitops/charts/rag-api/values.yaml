@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   repository: 677296948889.dkr.ecr.us-east-1.amazonaws.com/llm-rag-eks/rag-api
-  tag: 3d32b2d
+  tag: d94177d
   pullPolicy: IfNotPresent
 
 service:
