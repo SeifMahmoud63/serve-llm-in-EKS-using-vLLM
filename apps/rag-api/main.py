@@ -7,6 +7,7 @@ from typing import List, Optional
 
 import httpx
 from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.responses import HTMLResponse
 from fastembed import TextEmbedding
 from pydantic import BaseModel
 from pypdf import PdfReader
@@ -63,6 +64,137 @@ class QueryRequest(BaseModel):
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+@app.get("/", response_class=HTMLResponse)
+def ui():
+    return """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EKS vLLM + Qdrant RAG</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --ok: #22c55e; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 2rem 1rem; }
+    .container { max-width: 820px; margin: 0 auto; display: grid; gap: 1.5rem; }
+    h1 { margin: 0; font-size: 1.6rem; }
+    .subtitle { color: var(--muted); margin-top: 0.25rem; font-size: 0.95rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; }
+    .card h2 { margin: 0 0 1rem; font-size: 1.1rem; color: var(--accent); }
+    .row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+    input[type="file"], input[type="text"], textarea {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.65rem 0.85rem; font-size: 0.95rem; width: 100%;
+    }
+    button {
+      background: var(--accent); color: #0f172a; border: none; border-radius: 8px;
+      padding: 0.65rem 1.2rem; font-weight: 600; cursor: pointer; font-size: 0.95rem;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .status { margin-top: 0.75rem; font-size: 0.9rem; color: var(--muted); }
+    .status.ok { color: var(--ok); }
+    .answer-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-top: 1rem; white-space: pre-wrap; line-height: 1.5; }
+    .metrics { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.75rem; font-size: 0.85rem; color: var(--muted); }
+    .pill { background: var(--bg); border: 1px solid var(--border); padding: 0.25rem 0.6rem; border-radius: 999px; }
+    .sources { margin-top: 0.75rem; font-size: 0.85rem; color: var(--muted); }
+    .source-item { background: var(--bg); border-left: 3px solid var(--accent); padding: 0.5rem 0.75rem; margin-top: 0.4rem; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div>
+      <h1>EKS RAG Assistant</h1>
+      <div class="subtitle">Qwen2.5-1.5B-AWQ (vLLM CPU) + Qdrant + FastAPI on AWS EKS</div>
+    </div>
+
+    <div class="card">
+      <h2>1. Upload Document (.txt, .md, .pdf)</h2>
+      <div class="row">
+        <input type="file" id="fileInput" accept=".txt,.md,.pdf" style="flex:1" />
+        <button id="uploadBtn" onclick="uploadFile()">Upload & Index</button>
+      </div>
+      <div id="uploadStatus" class="status"></div>
+    </div>
+
+    <div class="card">
+      <h2>2. Ask a Question</h2>
+      <textarea id="questionInput" rows="3" placeholder="Ask something about your uploaded documents..."></textarea>
+      <div class="row" style="margin-top:0.75rem; justify-content: space-between;">
+        <span class="subtitle">Note: CPU inference may take ~30-90s per answer.</span>
+        <button id="askBtn" onclick="askQuestion()">Ask LLM</button>
+      </div>
+      <div id="askStatus" class="status"></div>
+      <div id="resultArea" style="display:none;">
+        <div id="answerBox" class="answer-box"></div>
+        <div id="metricsBox" class="metrics"></div>
+        <div id="sourcesBox" class="sources"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function uploadFile() {
+      const fileInput = document.getElementById("fileInput");
+      const status = document.getElementById("uploadStatus");
+      const btn = document.getElementById("uploadBtn");
+      if (!fileInput.files.length) { status.textContent = "Please choose a file first."; return; }
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+      btn.disabled = true;
+      status.className = "status";
+      status.textContent = "Uploading and indexing...";
+      try {
+        const res = await fetch("/ingest-file", { method: "POST", body: formData });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Upload failed");
+        status.className = "status ok";
+        status.textContent = `Indexed "${data.filename}" (${data.chunks_ingested} chunks) into Qdrant.`;
+      } catch (err) {
+        status.textContent = "Error: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function askQuestion() {
+      const q = document.getElementById("questionInput").value.trim();
+      const status = document.getElementById("askStatus");
+      const btn = document.getElementById("askBtn");
+      const resultArea = document.getElementById("resultArea");
+      if (!q) return;
+      btn.disabled = true;
+      resultArea.style.display = "none";
+      status.textContent = "Searching Qdrant and generating answer with vLLM...";
+      try {
+        const res = await fetch("/query", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: q, top_k: 3, max_tokens: 128 })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Query failed");
+        status.textContent = "";
+        document.getElementById("answerBox").textContent = data.answer;
+        const t = data.timings_ms || {};
+        document.getElementById("metricsBox").innerHTML =
+          `<span class="pill">Embed: ${t.embed} ms</span>` +
+          `<span class="pill">Qdrant: ${t.qdrant} ms</span>` +
+          `<span class="pill">LLM: ${(t.llm/1000).toFixed(2)} s</span>` +
+          `<span class="pill">Total: ${(t.total/1000).toFixed(2)} s</span>`;
+        const srcHtml = (data.sources || []).map(s => `<div class="source-item">${s}</div>`).join("");
+        document.getElementById("sourcesBox").innerHTML = srcHtml ? "<strong>Retrieved Sources:</strong>" + srcHtml : "";
+        resultArea.style.display = "block";
+      } catch (err) {
+        status.textContent = "Error: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>"""
 
 
 @app.post("/ingest")
