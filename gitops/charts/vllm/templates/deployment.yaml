@@ -30,6 +30,8 @@ spec:
           volumeMounts:
             - name: model-weights
               mountPath: /models
+            - name: dshm
+              mountPath: /dev/shm
       containers:
         - name: vllm
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
@@ -59,6 +61,8 @@ spec:
           volumeMounts:
             - name: model-weights
               mountPath: /models
+            - name: dshm
+              mountPath: /dev/shm
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           startupProbe:
@@ -83,3 +87,7 @@ spec:
       volumes:
         - name: model-weights
           emptyDir: {}
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Gi

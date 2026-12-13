@@ -1,4 +1,4 @@
-replicaCount: 1
+replicaCount: 2
 
 image:
   repository: 677296948889.dkr.ecr.us-east-1.amazonaws.com/llm-rag-eks/vllm-cpu
