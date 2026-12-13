@@ -30,7 +30,7 @@ async def lifespan(app: FastAPI):
     global embedder, qdrant, http_client
     embedder = TextEmbedding(model_name=EMBED_MODEL)
     qdrant = QdrantClient(url=QDRANT_URL)
-    http_client = httpx.AsyncClient(timeout=120.0)
+    http_client = httpx.AsyncClient(timeout=300.0)
 
     collections = [c.name for c in qdrant.get_collections().collections]
     if COLLECTION_NAME not in collections:
@@ -57,8 +57,8 @@ class IngestRequest(BaseModel):
 
 class QueryRequest(BaseModel):
     question: str
-    top_k: int = 3
-    max_tokens: int = 128
+    top_k: int = 2
+    max_tokens: int = 64
 
 
 @app.get("/health")
@@ -171,7 +171,7 @@ def ui():
         const res = await fetch("/query", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ question: q, top_k: 3, max_tokens: 128 })
+          body: JSON.stringify({ question: q, top_k: 2, max_tokens: 64 })
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Query failed");
