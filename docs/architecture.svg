@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 680" width="1100" height="680" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1100" height="680" rx="16" fill="#f8fafc"/>
+  <text x="550" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Scalable RAG &amp; vLLM Serving Platform on AWS EKS (CPU-Optimized)</text>
+
+  <!-- Top Row: External & CI/CD -->
+  <rect x="30" y="56" width="170" height="66" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="115" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Mobile / Web User</text>
+  <text x="115" y="104" text-anchor="middle" font-size="11" fill="#64748b">HTTP :80 (Upload / Query)</text>
+
+  <rect x="260" y="56" width="210" height="66" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="365" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">GitHub + Actions CI</text>
+  <text x="365" y="104" text-anchor="middle" font-size="11" fill="#3b82f6">Build &amp; Push + Bump values.yaml</text>
+
+  <rect x="520" y="56" width="230" height="66" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="635" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309">Amazon ECR</text>
+  <text x="635" y="104" text-anchor="middle" font-size="11" fill="#d97706">rag-api:&lt;sha&gt; | vllm-cpu:latest</text>
+
+  <rect x="800" y="56" width="270" height="66" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="935" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309">Amazon S3 (Model Weights)</text>
+  <text x="935" y="104" text-anchor="middle" font-size="11" fill="#d97706">Qwen2.5-1.5B-Instruct-AWQ (GQA)</text>
+
+  <!-- AWS Cloud / VPC Outer Box -->
+  <rect x="30" y="148" width="1040" height="506" rx="14" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+  <text x="50" y="174" font-size="14" font-weight="700" fill="#0f172a">AWS VPC (10.0.0.0/16) — Terraform Provisioned</text>
+
+  <!-- Public Subnets Box -->
+  <rect x="50" y="190" width="1000" height="86" rx="10" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
+  <text x="68" y="212" font-size="12" font-weight="700" fill="#0369a1">Public Subnets (2 AZs)</text>
+
+  <rect x="68" y="224" width="260" height="40" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="198" y="249" text-anchor="middle" font-size="12" font-weight="600" fill="#0369a1">Application Load Balancer (ALB Ingress)</text>
+
+  <rect x="360" y="224" width="250" height="40" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="485" y="249" text-anchor="middle" font-size="12" font-weight="600" fill="#0369a1">Single NAT Gateway (Outbound Internet)</text>
+
+  <rect x="640" y="224" width="390" height="40" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="835" y="249" text-anchor="middle" font-size="12" font-weight="600" fill="#92400e">IAM OIDC + 3x IRSA Roles (vLLM S3 | EBS CSI | ALB Controller)</text>
+
+  <!-- Private Subnets / EKS Box -->
+  <rect x="50" y="292" width="1000" height="342" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+  <text x="68" y="314" font-size="12" font-weight="700" fill="#334155">Private Subnets — Amazon EKS v1.32 (3x m7i-flex.large | 2 vCPU, 8 GiB RAM each)</text>
+
+  <!-- Node 1 & 2: vLLM -->
+  <rect x="68" y="330" width="440" height="206" rx="10" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="1.5"/>
+  <text x="288" y="352" text-anchor="middle" font-size="13" font-weight="700" fill="#5b21b6">Nodes 1 &amp; 2 — LLM Serving Namespace (llm)</text>
+
+  <rect x="86" y="368" width="194" height="106" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="183" y="390" text-anchor="middle" font-size="12" font-weight="700" fill="#4c1d95">vLLM Pod #1</text>
+  <text x="183" y="408" text-anchor="middle" font-size="10.5" fill="#64748b">Qwen2.5-1.5B-AWQ</text>
+  <text x="183" y="425" text-anchor="middle" font-size="10.5" fill="#64748b">1 GiB KV Cache (GQA)</text>
+  <text x="183" y="442" text-anchor="middle" font-size="10.5" fill="#64748b">Chunked Prefill: 512</text>
+  <text x="183" y="459" text-anchor="middle" font-size="10" fill="#7c3aed">init: aws s3 sync (IRSA)</text>
+
+  <rect x="296" y="368" width="194" height="106" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="393" y="390" text-anchor="middle" font-size="12" font-weight="700" fill="#4c1d95">vLLM Pod #2</text>
+  <text x="393" y="408" text-anchor="middle" font-size="10.5" fill="#64748b">Qwen2.5-1.5B-AWQ</text>
+  <text x="393" y="425" text-anchor="middle" font-size="10.5" fill="#64748b">1 GiB KV Cache (GQA)</text>
+  <text x="393" y="442" text-anchor="middle" font-size="10.5" fill="#64748b">Prefix Caching: ON</text>
+  <text x="393" y="459" text-anchor="middle" font-size="10" fill="#7c3aed">init: aws s3 sync (IRSA)</text>
+
+  <rect x="130" y="488" width="316" height="32" rx="6" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1"/>
+  <text x="288" y="509" text-anchor="middle" font-size="11.5" font-weight="600" fill="#5b21b6">ClusterIP Service: vllm.llm.svc.cluster.local:8000</text>
+
+  <!-- Node 3: RAG Namespace -->
+  <rect x="530" y="330" width="500" height="206" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5"/>
+  <text x="780" y="352" text-anchor="middle" font-size="13" font-weight="700" fill="#065f46">Node 3 — RAG Namespace (rag) [podAntiAffinity != vllm]</text>
+
+  <rect x="548" y="368" width="222" height="106" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+  <text x="659" y="390" text-anchor="middle" font-size="12" font-weight="700" fill="#064e3b">FastAPI RAG API (1..3 Pods)</text>
+  <text x="659" y="408" text-anchor="middle" font-size="10.5" fill="#64748b">Web UI + /ingest-file + /query</text>
+  <text x="659" y="425" text-anchor="middle" font-size="10.5" fill="#64748b">fastembed (bge-small-en-v1.5)</text>
+  <text x="659" y="442" text-anchor="middle" font-size="10.5" fill="#059669">HPA: 1 -&gt; 3 Pods @ 60% CPU</text>
+  <text x="659" y="459" text-anchor="middle" font-size="10" fill="#64748b">Service: rag-api:8080</text>
+
+  <rect x="788" y="368" width="224" height="106" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+  <text x="900" y="390" text-anchor="middle" font-size="12" font-weight="700" fill="#064e3b">Qdrant Vector DB</text>
+  <text x="900" y="408" text-anchor="middle" font-size="10.5" fill="#64748b">StatefulSet (qdrant-0)</text>
+  <text x="900" y="425" text-anchor="middle" font-size="10.5" fill="#64748b">Service: qdrant:6333</text>
+  <rect x="804" y="436" width="192" height="28" rx="5" fill="#d1fae5" stroke="#10b981" stroke-width="1"/>
+  <text x="900" y="455" text-anchor="middle" font-size="10.5" font-weight="600" fill="#065f46">10Gi gp3 EBS PVC (EBS CSI)</text>
+
+  <!-- Platform Add-ons Bottom Strip -->
+  <rect x="68" y="550" width="962" height="68" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="549" y="572" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">Cluster Platform &amp; Observability (Helm)</text>
+  <rect x="90" y="582" width="170" height="26" rx="5" fill="#ffffff" stroke="#64748b" stroke-width="1"/>
+  <text x="175" y="599" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">ArgoCD (GitOps)</text>
+  <rect x="280" y="582" width="200" height="26" rx="5" fill="#ffffff" stroke="#64748b" stroke-width="1"/>
+  <text x="380" y="599" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">Prometheus + Grafana</text>
+  <rect x="500" y="582" width="150" height="26" rx="5" fill="#ffffff" stroke="#64748b" stroke-width="1"/>
+  <text x="575" y="599" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">Metrics Server (HPA)</text>
+  <rect x="670" y="582" width="170" height="26" rx="5" fill="#ffffff" stroke="#64748b" stroke-width="1"/>
+  <text x="755" y="599" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">EBS CSI Driver</text>
+  <rect x="860" y="582" width="150" height="26" rx="5" fill="#ffffff" stroke="#64748b" stroke-width="1"/>
+  <text x="935" y="599" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">ALB Controller</text>
+
+  <!-- Arrows -->
+  <path d="M 115 122 L 115 224" stroke="#0284c7" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+  <path d="M 260 264 L 260 280 L 659 280 L 659 368" fill="none" stroke="#0284c7" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+  <path d="M 470 89 L 520 89" stroke="#d97706" stroke-width="1.8" marker-end="url(#arrow-amber)"/>
+  <path d="M 548 421 L 446 504" fill="none" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#arrow-purple)"/>
+  <path d="M 770 421 L 788 421" stroke="#059669" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <path d="M 935 122 L 935 140 L 183 140 L 183 368" fill="none" stroke="#d97706" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#arrow-amber)"/>
+</svg>
