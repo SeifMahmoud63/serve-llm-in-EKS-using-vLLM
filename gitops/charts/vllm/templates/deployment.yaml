@@ -60,6 +60,7 @@ spec:
             - {{ .Values.model.quantization }}
             - --max-model-len
             - {{ .Values.model.maxModelLen | quote }}
+            - --enforce-eager
             - --host
             - "0.0.0.0"
             - --port
