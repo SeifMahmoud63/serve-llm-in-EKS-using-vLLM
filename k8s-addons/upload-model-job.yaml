@@ -1,0 +1,74 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: llm
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: model-uploader-sa
+  namespace: llm
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::677296948889:role/llm-rag-eks-model-uploader-role
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: upload-qwen25-3b-awq
+  namespace: llm
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 600
+  template:
+    spec:
+      serviceAccountName: model-uploader-sa
+      restartPolicy: OnFailure
+      containers:
+        - name: uploader
+          image: python:3.12-slim
+          env:
+            - name: MODEL_ID
+              value: "Qwen/Qwen2.5-3B-Instruct-AWQ"
+            - name: S3_BUCKET
+              value: "llm-rag-eks-weights-f476dad0"
+            - name: S3_PREFIX
+              value: "qwen2.5-3b-instruct-awq"
+          command:
+            - python
+            - -c
+            - |
+              import os, subprocess, sys
+              subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "huggingface_hub", "boto3"])
+              from huggingface_hub import snapshot_download
+              import boto3
+
+              local_dir = "/tmp/model"
+              print(f"Downloading {os.environ['MODEL_ID']}...", flush=True)
+              snapshot_download(os.environ["MODEL_ID"], local_dir=local_dir)
+
+              s3 = boto3.client("s3")
+              bucket = os.environ["S3_BUCKET"]
+              prefix = os.environ["S3_PREFIX"]
+
+              for root, _, files in os.walk(local_dir):
+                  for fname in files:
+                      if ".cache" in root:
+                          continue
+                      full_path = os.path.join(root, fname)
+                      rel_path = os.path.relpath(full_path, local_dir).replace("\\", "/")
+                      key = f"{prefix}/{rel_path}"
+                      print(f"Uploading {key}...", flush=True)
+                      s3.upload_file(full_path, bucket, key)
+              print("Upload complete!", flush=True)
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              memory: 2Gi
+          volumeMounts:
+            - name: model-tmp
+              mountPath: /tmp/model
+      volumes:
+        - name: model-tmp
+          emptyDir: {}

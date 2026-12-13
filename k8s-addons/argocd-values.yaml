@@ -1,0 +1,8 @@
+# Lightweight ArgoCD values for EKS lab
+configs:
+  params:
+    server.insecure: true # Allows easy port-forward / HTTP access without TLS cert warnings in lab
+
+server:
+  service:
+    type: ClusterIP

@@ -1,0 +1,36 @@
+replicaCount: 1
+
+image:
+  repository: 677296948889.dkr.ecr.us-east-1.amazonaws.com/llm-rag-eks/vllm-cpu
+  tag: latest
+  pullPolicy: IfNotPresent
+
+s3SyncImage:
+  repository: amazon/aws-cli
+  tag: latest
+  pullPolicy: IfNotPresent
+
+serviceAccount:
+  name: vllm-s3-sa
+  roleArn: arn:aws:iam::677296948889:role/llm-rag-eks-vllm-s3-role
+
+s3:
+  bucket: llm-rag-eks-weights-f476dad0
+  prefix: qwen2.5-3b-instruct-awq
+
+model:
+  servedName: qwen2.5-3b-awq
+  quantization: awq
+  maxModelLen: 2048
+  kvCacheSpaceGiB: "2"
+
+service:
+  type: ClusterIP
+  port: 8000
+
+resources:
+  requests:
+    cpu: 1000m
+    memory: 4Gi
+  limits:
+    memory: 6Gi

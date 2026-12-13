@@ -1,0 +1,16 @@
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfvars
+
+# Model cache & temp files
+.model_cache/
+*.safetensors
+*.bin
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/

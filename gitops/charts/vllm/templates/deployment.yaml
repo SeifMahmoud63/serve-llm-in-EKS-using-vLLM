@@ -1,0 +1,85 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: {{ .Release.Name }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}
+    spec:
+      serviceAccountName: {{ .Values.serviceAccount.name }}
+      initContainers:
+        - name: fetch-weights-from-s3
+          image: "{{ .Values.s3SyncImage.repository }}:{{ .Values.s3SyncImage.tag }}"
+          imagePullPolicy: {{ .Values.s3SyncImage.pullPolicy }}
+          command:
+            - /bin/sh
+            - -c
+            - |
+              echo "Syncing model weights from s3://{{ .Values.s3.bucket }}/{{ .Values.s3.prefix }}..."
+              aws s3 sync s3://{{ .Values.s3.bucket }}/{{ .Values.s3.prefix }} /models/{{ .Values.s3.prefix }}
+              ls -lh /models/{{ .Values.s3.prefix }}
+          volumeMounts:
+            - name: model-weights
+              mountPath: /models
+      containers:
+        - name: vllm
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+          env:
+            - name: VLLM_CPU_KVCACHE_SPACE
+              value: {{ .Values.model.kvCacheSpaceGiB | quote }}
+            - name: VLLM_TARGET_DEVICE
+              value: "cpu"
+          args:
+            - --model
+            - /models/{{ .Values.s3.prefix }}
+            - --served-model-name
+            - {{ .Values.model.servedName }}
+            - --quantization
+            - {{ .Values.model.quantization }}
+            - --max-model-len
+            - {{ .Values.model.maxModelLen | quote }}
+            - --host
+            - "0.0.0.0"
+            - --port
+            - "8000"
+          volumeMounts:
+            - name: model-weights
+              mountPath: /models
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 30
+            failureThreshold: 3
+      volumes:
+        - name: model-weights
+          emptyDir: {}
