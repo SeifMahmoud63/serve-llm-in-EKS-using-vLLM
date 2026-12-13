@@ -62,6 +62,8 @@ spec:
             - {{ .Values.model.quantization }}
             - --max-model-len
             - {{ .Values.model.maxModelLen | quote }}
+            - --max-num-batched-tokens
+            - "512"
             - --enforce-eager
             - -cc.mode=0
             - --host
