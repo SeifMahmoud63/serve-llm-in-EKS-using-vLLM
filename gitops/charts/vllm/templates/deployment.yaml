@@ -63,7 +63,7 @@ spec:
             - --max-model-len
             - {{ .Values.model.maxModelLen | quote }}
             - --max-num-batched-tokens
-            - "128"
+            - "512"
             - --enforce-eager
             - -cc.mode=0
             - --host
