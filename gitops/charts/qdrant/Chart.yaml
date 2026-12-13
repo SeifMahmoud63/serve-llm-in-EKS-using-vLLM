@@ -1,0 +1,6 @@
+apiVersion: v2
+name: qdrant
+description: Helm chart for Qdrant Vector DB StatefulSet with EBS gp3 PVC on EKS
+type: application
+version: 0.1.0
+appVersion: "1.13.4"
