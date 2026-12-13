@@ -51,6 +51,8 @@ spec:
               value: {{ .Values.model.kvCacheSpaceGiB | quote }}
             - name: VLLM_TARGET_DEVICE
               value: "cpu"
+            - name: VLLM_CPU_OMP_THREADS_BIND
+              value: "0-1"
           args:
             - --model
             - /models/{{ .Values.s3.prefix }}
@@ -78,7 +80,7 @@ spec:
               port: http
             initialDelaySeconds: 15
             periodSeconds: 10
-            failureThreshold: 30
+            failureThreshold: 60
           readinessProbe:
             httpGet:
               path: /health
