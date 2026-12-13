@@ -22,7 +22,7 @@ model:
   servedName: qwen2.5-3b-awq
   quantization: awq
   maxModelLen: 2048
-  kvCacheSpaceGiB: "1"
+  kvCacheSpaceGiB: "0.5"
 
 service:
   type: ClusterIP
@@ -33,4 +33,4 @@ resources:
     cpu: 1000m
     memory: 4Gi
   limits:
-    memory: 6Gi
+    memory: 6500Mi
