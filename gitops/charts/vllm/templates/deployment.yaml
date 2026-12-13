@@ -21,6 +21,7 @@ spec:
         app: {{ .Release.Name }}
     spec:
       serviceAccountName: {{ .Values.serviceAccount.name }}
+      enableServiceLinks: false
       initContainers:
         - name: fetch-weights-from-s3
           image: "{{ .Values.s3SyncImage.repository }}:{{ .Values.s3SyncImage.tag }}"
