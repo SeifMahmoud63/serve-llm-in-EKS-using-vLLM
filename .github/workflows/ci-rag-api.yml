@@ -1,0 +1,55 @@
+name: CI - Build & Push RAG API to ECR
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "apps/rag-api/**"
+
+permissions:
+  contents: write
+
+env:
+  AWS_REGION: us-east-1
+  ECR_REPOSITORY: llm-rag-eks/rag-api
+
+jobs:
+  build-and-update-gitops:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push Docker image to ECR
+        id: build-image
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          SHORT_TAG=${IMAGE_TAG::7}
+          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$SHORT_TAG apps/rag-api
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$SHORT_TAG
+          echo "short_tag=$SHORT_TAG" >> $GITHUB_OUTPUT
+
+      - name: Update Helm values.yaml with new image tag
+        env:
+          SHORT_TAG: ${{ steps.build-image.outputs.short_tag }}
+        run: |
+          sed -i "s|tag: .*|tag: $SHORT_TAG|" gitops/charts/rag-api/values.yaml
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add gitops/charts/rag-api/values.yaml
+          git commit -m "chore(rag-api): bump image tag to $SHORT_TAG [skip ci]"
+          git push

@@ -1,3 +1,4 @@
+import io
 import os
 import time
 import uuid
@@ -5,9 +6,10 @@ from contextlib import asynccontextmanager
 from typing import List, Optional
 
 import httpx
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastembed import TextEmbedding
 from pydantic import BaseModel
+from pypdf import PdfReader
 from qdrant_client import QdrantClient
 from qdrant_client.http.models import Distance, PointStruct, VectorParams
 
@@ -80,6 +82,49 @@ def ingest(req: IngestRequest):
 
     qdrant.upsert(collection_name=COLLECTION_NAME, points=points)
     return {"ingested": len(points), "collection": COLLECTION_NAME}
+
+
+def chunk_text(text: str, chunk_size: int = 500, overlap: int = 50) -> List[str]:
+    chunks = []
+    start = 0
+    while start < len(text):
+        end = start + chunk_size
+        chunk = text[start:end].strip()
+        if chunk:
+            chunks.append(chunk)
+        start += chunk_size - overlap
+    return chunks
+
+
+@app.post("/ingest-file")
+async def ingest_file(file: UploadFile = File(...), chunk_size: int = 500):
+    filename = (file.filename or "").lower()
+    raw = await file.read()
+
+    if filename.endswith(".pdf"):
+        reader = PdfReader(io.BytesIO(raw))
+        text = "\n".join(page.extract_text() or "" for page in reader.pages)
+    elif filename.endswith((".txt", ".md")):
+        text = raw.decode("utf-8", errors="ignore")
+    else:
+        raise HTTPException(status_code=400, detail="Only .txt, .md, and .pdf files are supported")
+
+    chunks = chunk_text(text, chunk_size=chunk_size)
+    if not chunks:
+        raise HTTPException(status_code=400, detail="No text extracted from file")
+
+    vectors = list(embedder.embed(chunks))
+    points = [
+        PointStruct(
+            id=str(uuid.uuid4()),
+            vector=vec.tolist(),
+            payload={"text": chunk, "source": file.filename},
+        )
+        for chunk, vec in zip(chunks, vectors)
+    ]
+
+    qdrant.upsert(collection_name=COLLECTION_NAME, points=points)
+    return {"filename": file.filename, "chunks_ingested": len(points), "collection": COLLECTION_NAME}
 
 
 @app.post("/query")
